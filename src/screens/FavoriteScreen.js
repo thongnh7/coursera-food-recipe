@@ -20,10 +20,6 @@ export default function FavoriteScreen() {
   // Assuming you have a similar structure for recipes in your Redux store
   const favoriteRecipes = useSelector((state) => state.favorites);
   const favoriteRecipesList = favoriteRecipes?.favoriterecipes || [];
-  console.log(favoriteRecipes.favoriterecipes);
-  console.log('favoriteRecipesList',favoriteRecipesList);
-  
-  
 
   if (favoriteRecipesList.length === 0) {
     return (
@@ -38,7 +34,7 @@ export default function FavoriteScreen() {
             borderRadius: 5,
             marginTop: 10,
             width: 100,
-            alignItems: "center ",
+            alignItems: "center",
           }}
         >
           <Text style={{ color: "#fff" }}>Go back</Text>
@@ -47,18 +43,49 @@ export default function FavoriteScreen() {
     );
   }
 
+  const openRecipe = (item) => {
+    // recipes from "My Food" don't have idFood, they use the custom screen
+    if (item.idFood) {
+      navigation.navigate("RecipeDetail", { ...item });
+    } else {
+      navigation.navigate("CustomRecipesScreen", { recipe: item });
+    }
+  };
+
+  const renderItem = ({ item }) => (
+    <TouchableOpacity
+      style={styles.cardContainer}
+      onPress={() => openRecipe(item)}
+      testID="favoriteCard"
+    >
+      <Image
+        source={{ uri: item.recipeImage || item.image }}
+        style={styles.recipeImage}
+      />
+      <View style={{ flex: 1 }}>
+        <Text style={styles.recipeTitle}>
+          {(item.recipeName || item.title).length > 25
+            ? (item.recipeName || item.title).slice(0, 25) + "..."
+            : item.recipeName || item.title}
+        </Text>
+        <Text style={styles.recipeCategory}>
+          {item.recipeCategory || "My Food"}
+        </Text>
+      </View>
+    </TouchableOpacity>
+  );
+
   return (
     <>
       {/* Heading */}
       <View testID="FavoriteRecipes">
         <Text
-          style={{ fontSize: hp(3.8), marginTop: hp(4), marginLeft: 20 }}
-          className="font-semibold text-neutral-600"
+          style={{ fontSize: hp(3.8), marginTop: hp(4), marginLeft: 20, fontWeight: "600", color: "#52525B" }}
         >
           My Favorite Recipes
         </Text>
       </View>
-    
+
       <TouchableOpacity
         onPress={() => navigation.goBack()}
         style={{
@@ -73,7 +100,13 @@ export default function FavoriteScreen() {
       >
         <Text style={{ color: "#fff" }}>Go back</Text>
       </TouchableOpacity>
-    
+
+      <FlatList
+        data={favoriteRecipesList}
+        keyExtractor={(item, index) => (item.idFood || item.title) + index}
+        renderItem={renderItem}
+        contentContainerStyle={styles.listContentContainer}
+      />
     </>
   );
 }
@@ -115,5 +148,10 @@ const styles = StyleSheet.create({
     fontSize: hp(2),
     fontWeight: "bold",
     color: "#4B5563", // text-neutral-700
+  },
+  recipeCategory: {
+    fontSize: hp(1.6),
+    color: "#9CA3AF",
+    marginTop: 4,
   },
 });

@@ -25,6 +25,20 @@ export default function RecipeDetailScreen(props) {
     dispatch(toggleFavorite(recipe)); // Dispatch the recipe to favorites
   };
 
+  // pull out the extra info, fallback values in case some recipe is missing them
+  const misc = [
+    { icon: "🕒", value: (recipe.prepTime || 30) + " Mins", label: "Prep time" },
+    { icon: "👥", value: recipe.servings || 2, label: "Servings" },
+    { icon: "🔥", value: (recipe.calories || 0) + " Cal", label: "Calories" },
+    { icon: "🎚️", value: recipe.difficulty || "Easy", label: "Difficulty" },
+  ];
+
+  // instructions come with \r\n inside, split them so we can show one step per line
+  const steps = (recipe.recipeInstructions || "")
+    .split(/\r?\n/)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0 && isNaN(s));
+
   return (
     <ScrollView
       style={styles.container}
@@ -33,7 +47,7 @@ export default function RecipeDetailScreen(props) {
     >
       {/* recipe Image */}
       <View style={styles.imageContainer} testID="imageContainer">
-     
+        <Image source={{ uri: recipe.recipeImage }} style={styles.recipeImage} />
       </View>
 
       {/* Back Button and Favorite Button */}
@@ -42,7 +56,7 @@ export default function RecipeDetailScreen(props) {
           onPress={() => navigation.goBack()}
           style={styles.backButton}
         >
-          <Text>Back</Text>
+          <Text style={styles.backButtonText}>Back</Text>
         </TouchableOpacity>
         <TouchableOpacity
           onPress={handleToggleFavorite}
@@ -52,13 +66,13 @@ export default function RecipeDetailScreen(props) {
               backgroundColor: "white",
             },
           ]}
+          testID="favoriteButton"
         >
-          <Text>{isFavourite ? "♥" : "♡"}</Text>
+          <Text style={styles.favoriteButtonText}>{isFavourite ? "♥" : "♡"}</Text>
         </TouchableOpacity>
       </View>
 
       {/* recipe Description */}
-  
         <View style={styles.contentContainer}>
           {/* Title and Category */}
           <View
@@ -66,27 +80,47 @@ export default function RecipeDetailScreen(props) {
             testID="recipeDetailsContainer"
           >
             <Text style={styles.recipeTitle} testID="recipeTitle">
-         
-              
+              {recipe.recipeName}
               </Text>
             <Text style={styles.recipeCategory} testID="recipeCategory">
+              {recipe.recipeCategory} | {recipe.recipeOrigin}
               </Text>
           </View>
           <View style={styles.miscContainer} testID="miscContainer">
-        
+            {misc.map((m, i) => (
+              <View key={i} style={styles.miscItem}>
+                <Text style={styles.miscIcon}>{m.icon}</Text>
+                <Text style={styles.miscText}>{m.value}</Text>
+                <Text style={styles.miscLabel}>{m.label}</Text>
+              </View>
+            ))}
       </View>
 
       {/* Ingredients */}
       <View style={styles.sectionContainer}>
-     
+        <Text style={styles.sectionTitle}>Ingredients</Text>
+        <View style={styles.ingredientsList} testID="ingredientsList">
+          {recipe.ingredients?.map((ing, i) => (
+            <View key={i} style={styles.ingredientItem}>
+              <View style={styles.ingredientBullet} />
+              <Text style={styles.ingredientText}>
+                {ing.ingredientName} {ing.measure}
+              </Text>
+            </View>
+          ))}
+        </View>
       </View>
 
       {/* Instructions */}
       <View style={styles.sectionContainer} testID="sectionContainer">
-        
+        <Text style={styles.sectionTitle}>Instructions</Text>
+        {steps.map((step, i) => (
+          <Text key={i} style={styles.instructionsText}>
+            {i + 1}. {step}
+          </Text>
+        ))}
         </View>
           {/* Description */}
-         
         </View>
     </ScrollView>
   );
@@ -235,7 +269,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: "#F5F5F5",
     paddingVertical: 10,
-    paddingHorizontal: 15,
+    paddingHorizontal: 8,
+    width: wp(21),
     borderRadius: 10,
     elevation: 3,
   },
@@ -244,7 +279,7 @@ const styles = StyleSheet.create({
     marginBottom: 5,
   },
   miscText: {
-    fontSize: hp(2),
+    fontSize: hp(1.7),
     fontWeight: "600",
     fontFamily: "Lato",
   },
@@ -306,5 +341,10 @@ const styles = StyleSheet.create({
     fontSize: hp(3),
     fontWeight: "bold",
     color: "#D9534F",
+  },
+  miscLabel: {
+    fontSize: hp(1.3),
+    color: "#6B7280",
+    marginTop: 2,
   },
 });
