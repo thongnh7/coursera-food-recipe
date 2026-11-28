@@ -14,46 +14,74 @@ import {
     widthPercentageToDP as wp,
     heightPercentageToDP as hp,
   } from "react-native-responsive-screen";
-  
+
   export default function MyRecipeScreen() {
     const navigation = useNavigation();
     const [recipes, setrecipes] = useState([]);
     const [loading, setLoading] = useState(true);
-  
+
+    const fetchrecipes = async () => {
+      try {
+        const storedRecipes = await AsyncStorage.getItem("customrecipes");
+        if (storedRecipes) {
+          setrecipes(JSON.parse(storedRecipes));
+        } else {
+          setrecipes([]);
+        }
+      } catch (error) {
+        console.error("Error fetching recipes:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
     useEffect(() => {
-      const fetchrecipes = async () => {
-        
-        };
-  
       fetchrecipes();
-    }, []);
-  
+      // reload every time we come back from the form screen
+      const unsubscribe = navigation.addListener("focus", () => {
+        fetchrecipes();
+      });
+      return unsubscribe;
+    }, [navigation]);
+
     const handleAddrecipe = () => {
-
+      navigation.navigate("RecipesFormScreen");
     };
-  
+
     const handlerecipeClick = (recipe) => {
-
+      navigation.navigate("CustomRecipesScreen", { recipe });
     };
+
     const deleterecipe = async (index) => {
-    
+      try {
+        const updatedrecipes = [...recipes];
+        updatedrecipes.splice(index, 1);
+        await AsyncStorage.setItem("customrecipes", JSON.stringify(updatedrecipes));
+        setrecipes(updatedrecipes);
+      } catch (error) {
+        console.error("Error deleting the recipe:", error);
+      }
     };
-  
-    const editrecipe = (recipe, index) => {
 
+    const editrecipe = (recipe, index) => {
+      navigation.navigate("RecipesFormScreen", {
+        recipeToEdit: recipe,
+        recipeIndex: index,
+        onrecipeEdited: fetchrecipes,
+      });
     };
-  
+
     return (
       <View style={styles.container}>
         {/* Back Button */}
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-          <Text style={styles.backButtonText}>{"Back"}</Text>
+          <Text style={styles.backButtonText}>{"Back to Home"}</Text>
         </TouchableOpacity>
-  
-        <TouchableOpacity onPress={handleAddrecipe} style={styles.addButton}>
-          <Text style={styles.addButtonText}>Add New recipe</Text>
+
+        <TouchableOpacity onPress={handleAddrecipe} style={styles.addButton} testID="addRecipeButton">
+          <Text style={styles.addButtonText}>Add New Recipe</Text>
         </TouchableOpacity>
-  
+
         {loading ? (
           <ActivityIndicator size="large" color="#f59e0b" />
         ) : (
@@ -64,17 +92,31 @@ import {
               recipes.map((recipe, index) => (
                 <View key={index} style={styles.recipeCard} testID="recipeCard">
                   <TouchableOpacity testID="handlerecipeBtn" onPress={() => handlerecipeClick(recipe)}>
-                  
+                    {recipe.image ? (
+                      <Image source={{ uri: recipe.image }} style={styles.recipeImage} />
+                    ) : null}
                     <Text style={styles.recipeTitle}>{recipe.title}</Text>
                     <Text style={styles.recipeDescription} testID="recipeDescp">
-                  
+                      {recipe.description && recipe.description.length > 50
+                        ? recipe.description.slice(0, 50) + "..."
+                        : recipe.description}
                     </Text>
                   </TouchableOpacity>
-  
+
                   {/* Edit and Delete Buttons */}
                   <View style={styles.actionButtonsContainer} testID="editDeleteButtons">
-                    
-                
+                    <TouchableOpacity
+                      onPress={() => editrecipe(recipe, index)}
+                      style={styles.editButton}
+                    >
+                      <Text style={styles.editButtonText}>Edit</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() => deleterecipe(index)}
+                      style={styles.deleteButton}
+                    >
+                      <Text style={styles.deleteButtonText}>Delete</Text>
+                    </TouchableOpacity>
                   </View>
                 </View>
               ))
@@ -84,7 +126,7 @@ import {
       </View>
     );
   }
-  
+
   const styles = StyleSheet.create({
     container: {
       flex: 1,
@@ -93,6 +135,7 @@ import {
     },
     backButton: {
       marginBottom: hp(1.5),
+      marginTop: hp(2),
     },
     backButtonText: {
       fontSize: hp(2.2),
@@ -100,12 +143,13 @@ import {
     },
     addButton: {
       backgroundColor: "#4F75FF",
-      padding: wp(.7),
+      padding: wp(2),
       alignItems: "center",
       borderRadius: 5,
-      width:300,
-     marginLeft:500
-      // marginBottom: hp(2),
+      width: "100%",
+      maxWidth: 300,
+      alignSelf: "center",
+      marginBottom: hp(2),
     },
     addButtonText: {
       color: "#fff",
@@ -128,8 +172,8 @@ import {
       marginTop: hp(5),
     },
     recipeCard: {
-      width: 400, // Make recipe card width more compact
-      height: 300, // Adjust the height of the card to fit content
+      width: "100%", // was 400, too wide on phones
+      maxWidth: 400,
       backgroundColor: "#fff",
       padding: wp(3),
       borderRadius: 8,
@@ -141,7 +185,7 @@ import {
       elevation: 3, // for Android shadow
     },
     recipeImage: {
-      width: 300, // Set width for recipe image
+      width: "100%",
       height: 150, // Adjust height of the image
       borderRadius: 8,
       marginBottom: hp(1),
@@ -164,7 +208,7 @@ import {
     },
     editButton: {
       backgroundColor: "#34D399",
-      padding: wp(.5),
+      padding: wp(1.5),
       borderRadius: 5,
       width: 100, // Adjust width of buttons to be more compact
       alignItems: "center",
@@ -176,7 +220,7 @@ import {
     },
     deleteButton: {
       backgroundColor: "#EF4444",
-      padding: wp(.5),
+      padding: wp(1.5),
       borderRadius: 5,
       width: 100, // Adjust width of buttons to be more compact
       alignItems: "center",
@@ -187,4 +231,3 @@ import {
       fontSize: hp(1.8),
     },
   });
-  
