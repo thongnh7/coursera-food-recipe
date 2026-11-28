@@ -1,11 +1,11 @@
-import { View,Text,TextInput,TouchableOpacity,Image,StyleSheet,ScrollView,Alert,} from "react-native";
+import { View,Text,TextInput,TouchableOpacity,Image,StyleSheet,ScrollView,Alert,Platform,} from "react-native";
 import React, { useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as ImagePicker from "expo-image-picker";
 import {widthPercentageToDP as wp,heightPercentageToDP as hp,} from "react-native-responsive-screen";
 
 export default function RecipesFormScreen({ route, navigation }) {
-  const { recipeToEdit, recipeIndex, onrecipeEdited } = route.params || {};
+  const { recipeToEdit, recipeIndex } = route.params || {};
   const [title, setTitle] = useState(recipeToEdit ? recipeToEdit.title : "");
   const [image, setImage] = useState(recipeToEdit ? recipeToEdit.image : "");
   const [ingredients, setIngredients] = useState(
@@ -33,7 +33,9 @@ export default function RecipesFormScreen({ route, navigation }) {
 
   const saverecipe = async () => {
     if (!title.trim()) {
-      Alert.alert("Oops", "Please enter a recipe name");
+      // Alert.alert does nothing on web
+      if (Platform.OS === "web") window.alert("Please enter a recipe name");
+      else Alert.alert("Oops", "Please enter a recipe name");
       return;
     }
     const newrecipe = { title, image, ingredients, description };
@@ -45,7 +47,6 @@ export default function RecipesFormScreen({ route, navigation }) {
         // edit mode, replace the old one
         recipes[recipeIndex] = newrecipe;
         await AsyncStorage.setItem("customrecipes", JSON.stringify(recipes));
-        if (onrecipeEdited) onrecipeEdited();
       } else {
         recipes.push(newrecipe);
         await AsyncStorage.setItem("customrecipes", JSON.stringify(recipes));

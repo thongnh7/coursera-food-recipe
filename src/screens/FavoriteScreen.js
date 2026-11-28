@@ -20,7 +20,6 @@ export default function FavoriteScreen() {
   // Assuming you have a similar structure for recipes in your Redux store
   const favoriteRecipes = useSelector((state) => state.favorites);
   const favoriteRecipesList = favoriteRecipes?.favoriterecipes || [];
-  console.log('favoriteRecipesList',favoriteRecipesList);
 
   if (favoriteRecipesList.length === 0) {
     return (
@@ -55,7 +54,7 @@ export default function FavoriteScreen() {
 
   const renderItem = ({ item }) => {
     // my own recipes use title/image instead of recipeName/recipeImage
-    let name = item.idFood ? item.recipeName : item.title;
+    let name = (item.idFood ? item.recipeName : item.title) || "";
     let image = item.idFood ? item.recipeImage : item.image;
     return (
     <TouchableOpacity

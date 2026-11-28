@@ -26,12 +26,6 @@ import {
       (state) => state.favorites.favoriterecipes
     );
 
-    console.log('recipe',recipe);
-    // my recipes don't have idFood so just check by title
-    const isFavourite = favoriteRecipe.some(
-      (fav) => fav.title === recipe.title
-    );
-
     if (!recipe) {
       return (
         <View style={styles.container}>
@@ -40,9 +34,14 @@ import {
       );
     }
 
-    // ingredients and steps are typed in the form, one per line
-    const ingredientList = recipe.ingredients ? recipe.ingredients.split("\n") : [];
-    const steps = recipe.description ? recipe.description.split("\n") : [];
+    // my recipes don't have idFood so just check by title
+    const isFavourite = favoriteRecipe.some(
+      (fav) => !fav.idFood && fav.title === recipe.title
+    );
+
+    // ingredients and steps are typed in the form, one per line (skip blank ones)
+    const ingredientList = recipe.ingredients ? recipe.ingredients.split("\n").filter((l) => l.trim()) : [];
+    const steps = recipe.description ? recipe.description.split("\n").filter((l) => l.trim()) : [];
 
     const handleToggleFavorite = () => {
       dispatch(toggleFavorite(recipe)); // Adjust the action to handle recipe

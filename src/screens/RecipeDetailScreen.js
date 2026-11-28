@@ -131,46 +131,6 @@ export default function RecipeDetailScreen(props) {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    backgroundColor: "white",
-    flex: 1,
-  },
-  scrollContent: {
-    paddingBottom: 30,
-  },
-  imageContainer: {
-    flexDirection: "row",
-    justifyContent: "center",
-  },
-  recipeImage: {
-    width: wp(98),
-    height: hp(40),
-    borderRadius: 20,
-    borderBottomLeftRadius: 25,
-    borderBottomRightRadius: 25,
-    marginTop: 4,
-  },
-  topButtonsContainer: {
-    width: "100%",
-    position: "absolute",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingTop: hp(4),
-  },
-  backButton: {
-    padding: 8,
-    borderRadius: 50,
-    marginLeft: wp(5),
-    backgroundColor: "white",
-  },
-  favoriteButton: {
-    padding: 8,
-    borderRadius: 50,
-    borderWidth: 1,
-    marginRight: wp(5),
-  },
-
   contentContainer: {
     paddingHorizontal: wp(4),
     paddingTop: hp(4),
@@ -187,14 +147,6 @@ const styles = StyleSheet.create({
     fontSize: hp(2),
     fontWeight: "500",
     color: "#9CA3AF", // text-neutral-500
-  },
-  sectionContainer: {
-    marginBottom: hp(2),
-  },
-  sectionTitle: {
-    fontSize: hp(2.5),
-    fontWeight: "bold",
-    color: "#4B5563", // text-neutral-700
   },
   descriptionText: {
     fontSize: hp(1.8),
@@ -254,14 +206,12 @@ const styles = StyleSheet.create({
     color: "#333",
     textAlign: "center",
     marginVertical: 10,
-    fontFamily: "Roboto",
   },
   mealCategory: {
     fontSize: hp(2),
     color: "#666",
     textAlign: "center",
     marginBottom: 20,
-    fontFamily: "Roboto",
   },
   miscContainer: {
     flexDirection: "row",
@@ -285,7 +235,6 @@ const styles = StyleSheet.create({
   miscText: {
     fontSize: hp(1.7),
     fontWeight: "600",
-    fontFamily: "Lato",
   },
   sectionContainer: {
     marginHorizontal: wp(5),
@@ -296,7 +245,6 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     color: "#333",
     marginBottom: 10,
-    fontFamily: "Lato",
   },
   ingredientsList: {
     marginLeft: wp(4),
@@ -320,21 +268,18 @@ const styles = StyleSheet.create({
   ingredientText: {
     fontSize: hp(1.9),
     color: "#333",
-    fontFamily: "Lato",
   },
   instructionsText: {
     fontSize: hp(2),
     color: "#444",
     lineHeight: hp(3),
     textAlign: "justify",
-    fontFamily: "Lato",
   },
   videoLink: {
     fontSize: hp(2.2),
     color: "#1E90FF",
     textDecorationLine: "underline",
     marginTop: 10,
-    fontFamily: "Roboto",
   },
   notFoundContainer: {
     flex: 1,

@@ -67,8 +67,7 @@ import {
       navigation.navigate("RecipesFormScreen", {
         recipeToEdit: recipe,
         recipeIndex: index,
-        onrecipeEdited: fetchrecipes,
-      });
+      }); // list reloads on focus, no need to pass a callback
     };
 
     return (
