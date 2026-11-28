@@ -25,19 +25,10 @@ export default function RecipeDetailScreen(props) {
     dispatch(toggleFavorite(recipe)); // Dispatch the recipe to favorites
   };
 
-  // pull out the extra info, fallback values in case some recipe is missing them
-  const misc = [
-    { icon: "🕒", value: (recipe.prepTime || 30) + " Mins", label: "Prep time" },
-    { icon: "👥", value: recipe.servings || 2, label: "Servings" },
-    { icon: "🔥", value: (recipe.calories || 0) + " Cal", label: "Calories" },
-    { icon: "🎚️", value: recipe.difficulty || "Easy", label: "Difficulty" },
-  ];
-
-  // instructions come with \r\n inside, split them so we can show one step per line
-  const steps = (recipe.recipeInstructions || "")
-    .split(/\r?\n/)
-    .map((s) => s.trim())
-    .filter((s) => s.length > 0 && isNaN(s));
+  // instructions is one long string with \r\n, split it to show step by step
+  const steps = recipe.recipeInstructions
+    ? recipe.recipeInstructions.split("\r\n")
+    : [];
 
   return (
     <ScrollView
@@ -87,21 +78,34 @@ export default function RecipeDetailScreen(props) {
               </Text>
           </View>
           <View style={styles.miscContainer} testID="miscContainer">
-            {misc.map((m, i) => (
-              <View key={i} style={styles.miscItem}>
-                <Text style={styles.miscIcon}>{m.icon}</Text>
-                <Text style={styles.miscText}>{m.value}</Text>
-                <Text style={styles.miscLabel}>{m.label}</Text>
-              </View>
-            ))}
+            <View style={styles.miscItem}>
+              <Text style={styles.miscIcon}>🕒</Text>
+              <Text style={styles.miscText}>{recipe.prepTime} Mins</Text>
+              <Text style={styles.miscLabel}>Prep time</Text>
+            </View>
+            <View style={styles.miscItem}>
+              <Text style={styles.miscIcon}>👥</Text>
+              <Text style={styles.miscText}>{recipe.servings}</Text>
+              <Text style={styles.miscLabel}>Servings</Text>
+            </View>
+            <View style={styles.miscItem}>
+              <Text style={styles.miscIcon}>🔥</Text>
+              <Text style={styles.miscText}>{recipe.calories} Cal</Text>
+              <Text style={styles.miscLabel}>Calories</Text>
+            </View>
+            <View style={styles.miscItem}>
+              <Text style={styles.miscIcon}>🎚️</Text>
+              <Text style={styles.miscText}>{recipe.difficulty}</Text>
+              <Text style={styles.miscLabel}>Difficulty</Text>
+            </View>
       </View>
 
       {/* Ingredients */}
       <View style={styles.sectionContainer}>
         <Text style={styles.sectionTitle}>Ingredients</Text>
         <View style={styles.ingredientsList} testID="ingredientsList">
-          {recipe.ingredients?.map((ing, i) => (
-            <View key={i} style={styles.ingredientItem}>
+          {recipe.ingredients.map((ing, index) => (
+            <View key={index} style={styles.ingredientItem}>
               <View style={styles.ingredientBullet} />
               <Text style={styles.ingredientText}>
                 {ing.ingredientName} {ing.measure}
@@ -114,9 +118,9 @@ export default function RecipeDetailScreen(props) {
       {/* Instructions */}
       <View style={styles.sectionContainer} testID="sectionContainer">
         <Text style={styles.sectionTitle}>Instructions</Text>
-        {steps.map((step, i) => (
-          <Text key={i} style={styles.instructionsText}>
-            {i + 1}. {step}
+        {steps.map((step, index) => (
+          <Text key={index} style={styles.instructionsText}>
+            {index + 1}. {step}
           </Text>
         ))}
         </View>

@@ -37,7 +37,7 @@ const ArticleCard = ({ item, index, navigation }) => {
   let isEven = index % 2 == 0;
   return (
     <Animated.View
-      entering={FadeInDown.delay(index * 100).duration(600).springify().damping(12)}
+      entering={FadeInDown.delay(index * 100).duration(600)}
       style={{ flex: 1 }}
     >
       <View

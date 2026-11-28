@@ -10,13 +10,12 @@ const favoritesSlice = createSlice({
   reducers: {
     toggleFavorite: (state, action) => {
       const recipe = action.payload;
-      // custom recipes don't have idFood, so fall back to the title
-      const key = recipe.idFood || recipe.title;
-      const existingIndex = state.favoriterecipes.findIndex(
-        (item) => (item.idFood || item.title) === key
+      // my own recipes have no idFood, those use the title instead
+      const existingIndex = state.favoriterecipes.findIndex((item) =>
+        recipe.idFood ? item.idFood === recipe.idFood : item.title === recipe.title
       );
       if (existingIndex >= 0) {
-        state.favoriterecipes.splice(existingIndex, 1);
+        state.favoriterecipes.splice(existingIndex, 1); // already there -> remove
       } else {
         state.favoriterecipes.push(recipe);
       }

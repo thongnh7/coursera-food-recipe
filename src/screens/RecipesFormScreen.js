@@ -15,7 +15,7 @@ export default function RecipesFormScreen({ route, navigation }) {
     recipeToEdit ? recipeToEdit.description : ""
   );
 
-  // let the user choose a photo from the gallery instead of pasting a url
+  // pick a photo from the phone gallery (or paste a url above)
   const pickImage = async () => {
     try {
       const result = await ImagePicker.launchImageLibraryAsync({
@@ -42,7 +42,7 @@ export default function RecipesFormScreen({ route, navigation }) {
       const recipes = existingRecipes ? JSON.parse(existingRecipes) : [];
 
       if (recipeToEdit !== undefined) {
-        // editing -> replace the old one
+        // edit mode, replace the old one
         recipes[recipeIndex] = newrecipe;
         await AsyncStorage.setItem("customrecipes", JSON.stringify(recipes));
         if (onrecipeEdited) onrecipeEdited();

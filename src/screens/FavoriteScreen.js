@@ -20,6 +20,7 @@ export default function FavoriteScreen() {
   // Assuming you have a similar structure for recipes in your Redux store
   const favoriteRecipes = useSelector((state) => state.favorites);
   const favoriteRecipesList = favoriteRecipes?.favoriterecipes || [];
+  console.log('favoriteRecipesList',favoriteRecipesList);
 
   if (favoriteRecipesList.length === 0) {
     return (
@@ -52,28 +53,28 @@ export default function FavoriteScreen() {
     }
   };
 
-  const renderItem = ({ item }) => (
+  const renderItem = ({ item }) => {
+    // my own recipes use title/image instead of recipeName/recipeImage
+    let name = item.idFood ? item.recipeName : item.title;
+    let image = item.idFood ? item.recipeImage : item.image;
+    return (
     <TouchableOpacity
       style={styles.cardContainer}
       onPress={() => openRecipe(item)}
       testID="favoriteCard"
     >
-      <Image
-        source={{ uri: item.recipeImage || item.image }}
-        style={styles.recipeImage}
-      />
+      <Image source={{ uri: image }} style={styles.recipeImage} />
       <View style={{ flex: 1 }}>
         <Text style={styles.recipeTitle}>
-          {(item.recipeName || item.title).length > 25
-            ? (item.recipeName || item.title).slice(0, 25) + "..."
-            : item.recipeName || item.title}
+          {name.length > 25 ? name.slice(0, 25) + "..." : name}
         </Text>
         <Text style={styles.recipeCategory}>
-          {item.recipeCategory || "My Food"}
+          {item.idFood ? item.recipeCategory : "My Food"}
         </Text>
       </View>
     </TouchableOpacity>
-  );
+    );
+  };
 
   return (
     <>
@@ -103,7 +104,7 @@ export default function FavoriteScreen() {
 
       <FlatList
         data={favoriteRecipesList}
-        keyExtractor={(item, index) => (item.idFood || item.title) + index}
+        keyExtractor={(item, index) => index.toString()}
         renderItem={renderItem}
         contentContainerStyle={styles.listContentContainer}
       />

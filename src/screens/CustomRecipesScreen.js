@@ -26,9 +26,10 @@ import {
       (state) => state.favorites.favoriterecipes
     );
 
-    // custom recipes have no idFood, so match them by title
+    console.log('recipe',recipe);
+    // my recipes don't have idFood so just check by title
     const isFavourite = favoriteRecipe.some(
-      (fav) => !fav.idFood && recipe && fav.title === recipe.title
+      (fav) => fav.title === recipe.title
     );
 
     if (!recipe) {
@@ -39,15 +40,9 @@ import {
       );
     }
 
-    // ingredients and steps are just text from the form, one per line
-    const ingredientList = (recipe.ingredients || "")
-      .split("\n")
-      .map((x) => x.trim())
-      .filter((x) => x);
-    const steps = (recipe.description || "")
-      .split("\n")
-      .map((x) => x.trim())
-      .filter((x) => x);
+    // ingredients and steps are typed in the form, one per line
+    const ingredientList = recipe.ingredients ? recipe.ingredients.split("\n") : [];
+    const steps = recipe.description ? recipe.description.split("\n") : [];
 
     const handleToggleFavorite = () => {
       dispatch(toggleFavorite(recipe)); // Adjust the action to handle recipe
@@ -95,8 +90,8 @@ import {
     {ingredientList.length === 0 ? (
       <Text style={styles.contentText}>No ingredients added.</Text>
     ) : (
-      ingredientList.map((ing, i) => (
-        <View key={i} style={styles.ingredientItem}>
+      ingredientList.map((ing, index) => (
+        <View key={index} style={styles.ingredientItem}>
           <View style={styles.ingredientBullet} />
           <Text style={styles.contentText}>{ing}</Text>
         </View>
@@ -106,10 +101,9 @@ import {
 
   <View style={styles.sectionContainer}>
     <Text style={styles.sectionTitle}>Instructions</Text>
-    {steps.map((step, i) => (
-      <Text key={i} style={[styles.contentText, { marginBottom: hp(1) }]}>
-        {steps.length > 1 ? i + 1 + ". " : ""}
-        {step}
+    {steps.map((step, index) => (
+      <Text key={index} style={[styles.contentText, { marginBottom: hp(1) }]}>
+        {index + 1}. {step}
       </Text>
     ))}
   </View>
